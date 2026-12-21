@@ -1,6 +1,6 @@
 // Офлайн-кэш оболочки приложения. Данные пользователя здесь не хранятся — они в localStorage.
 // При выпуске новой версии поменяйте номер в CACHE.
-const CACHE = 'uchetoplat-v5';
+const CACHE = 'uchetoplat-v6';
 const FONT_CACHE = 'uchetoplat-fonts-v1'; // шрифты не меняются — этот кэш не сбрасывается при выпуске
 const ASSETS = [
   './',
