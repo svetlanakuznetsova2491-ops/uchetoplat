@@ -1,6 +1,7 @@
 // Офлайн-кэш оболочки приложения. Данные пользователя здесь не хранятся — они в localStorage.
 // При выпуске новой версии поменяйте номер в CACHE.
-const CACHE = 'uchetoplat-v4';
+const CACHE = 'uchetoplat-v5';
+const FONT_CACHE = 'uchetoplat-fonts-v1'; // шрифты не меняются — этот кэш не сбрасывается при выпуске
 const ASSETS = [
   './',
   './index.html',
@@ -19,7 +20,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== FONT_CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -27,7 +28,17 @@ self.addEventListener('activate', (event) => {
 // Сначала сеть (чтобы обновления приходили сразу), без сети — из кэша.
 self.addEventListener('fetch', (event) => {
   const { request } = event;
-  if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
+  if (request.method !== 'GET') return;
+  const url = new URL(request.url);
+  // Шрифт Nunito (Google Fonts): из кэша, а если его там нет — из сети с сохранением.
+  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
+    event.respondWith(caches.open(FONT_CACHE).then((cache) => cache.match(request).then((hit) => hit || fetch(request).then((response) => {
+      if (response.ok || response.type === 'opaque') cache.put(request, response.clone());
+      return response;
+    }))));
+    return;
+  }
+  if (url.origin !== self.location.origin) return;
   event.respondWith(
     fetch(request)
       .then((response) => {
