@@ -1,6 +1,6 @@
 // Офлайн-кэш оболочки приложения. Данные пользователя здесь не хранятся — они в localStorage.
 // При выпуске новой версии поменяйте номер в CACHE.
-const CACHE = 'uchetoplat-v3';
+const CACHE = 'uchetoplat-v4';
 const ASSETS = [
   './',
   './index.html',
